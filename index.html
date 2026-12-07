@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-skin="ig-feed">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeGram · 多风格布局版</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-2: #f4f4f6;
+      --ink: #18181b;
+      --sub: #52525b;
+      --muted: #8a8a93;
+      --line: #e4e4e7;
+      --line-soft: #f0f0f3;
+      --accent: #e1306c;
+      --grad: linear-gradient(135deg, #f58529, #dd2a7b, #8134af);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+
+    [data-skin="kakaotalk"] {
+      --bg: #b2c7d9;
+      --surface: #ffffff;
+      --surface-2: #fef01b;
+      --ink: #1e1e1e;
+      --sub: #3b4652;
+      --muted: #64748b;
+      --line: rgba(30, 30, 30, 0.14);
+      --line-soft: rgba(30, 30, 30, 0.08);
+      --accent: #3c1e1e;
+      --grad: linear-gradient(135deg, #fae100, #f5d000);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 4px 14px rgba(30, 41, 59, 0.12);
+    }
+
+    [data-skin="xiaohongshu"] {
+      --bg: #fff7f8;
+      --surface: #ffffff;
+      --surface-2: #fff0f2;
+      --ink: #24191b;
+      --sub: #665256;
+      --muted: #9e8489;
+      --line: #ffd9df;
+      --line-soft: #ffe9ec;
+      --accent: #ff2442;
+      --grad: linear-gradient(135deg, #ff2442, #ff5c77);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 8px 24px rgba(255, 36, 66, 0.08);
+    }
+
+    [data-skin="studio-dark"] {
+      --bg: #0b0e14;
+      --surface: #131824;
+      --surface-2: #1a2132;
+      --ink: #eef2ff;
+      --sub: #a5b1cc;
+      --muted: #6e7a96;
+      --line: #252e44;
+      --line-soft: #1d2538;
+      --accent: #6366f1;
+      --grad: linear-gradient(135deg, #4f46e5, #06b6d4);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--grad);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff;
+    }
+
+    [data-skin="kakaotalk"] .brand-mark { color: #1e1e1e; }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .skin-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+    }
+
+    .skin-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .skin-btn.active {
+      background: var(--grad);
+      color: #fff;
+    }
+
+    [data-skin="kakaotalk"] .skin-btn.active { color: #1e1e1e; }
+
+    /* =========================================================
+       默认：IG 帖子流（单列垂直帖子流：图片 -> 参数正文 -> 转换器）
+       ========================================================= */
+    .workspace {
+      max-width: 640px;
+      margin: 22px auto 80px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .zone-main, .zone-side, .zone-extra {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* =========================================================
+       风格 2：KakaoTalk 聊天室（双栏：左侧聊天消息流 [图片+参数]，右侧独立转换台）
+       ========================================================= */
+    [data-skin="kakaotalk"] .workspace {
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      align-items: start;
+      gap: 20px;
+    }
+
+    [data-skin="kakaotalk"] .card-image {
+      border-radius: 4px 18px 18px 18px;
+    }
+
+    [data-skin="kakaotalk"] .card-params {
+      border-radius: 18px 4px 18px 18px;
+      background: #fffbeb;
+      border-color: rgba(180, 130, 0, 0.28);
+    }
+
+    [data-skin="kakaotalk"] .card-params .panel-head {
+      background: #fef01b;
+    }
+
+    /* =========================================================
+       风格 3：小红书笔记页（左封面吸顶 + 右笔记正文/参数 + 右下格式转换）
+       ========================================================= */
+    [data-skin="xiaohongshu"] .workspace {
+      max-width: 1100px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      align-items: start;
+      gap: 22px;
+    }
+
+    [data-skin="xiaohongshu"] .zone-main {
+      position: sticky;
+      top: 72px;
+    }
+
+    [data-skin="xiaohongshu"] .chip {
+      background: #fff0f2;
+      color: #ff2442;
+      border-color: #ffc5ce;
+      border-radius: 999px;
+    }
+
+    /* =========================================================
+       风格 4：暗夜工作室（左参数检视器 + 右上画布打包 + 右下格式转换台）
+       ========================================================= */
+    [data-skin="studio-dark"] .workspace {
+      max-width: 1220px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      align-items: start;
+      gap: 18px;
+    }
+
+    [data-skin="studio-dark"] .zone-main {
+      order: 2;
+    }
+
+    [data-skin="studio-dark"] .zone-side {
+      order: 1;
+    }
+
+    [data-skin="studio-dark"] .zone-extra {
+      order: 3;
+      grid-column: 2;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .panel-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--sub);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .panel-body {
+      padding: 15px 16px;
+    }
+
+    .drop-box {
+      border: 1.5px dashed var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      min-height: 220px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .drop-box.dragover {
+      border-color: var(--accent);
+    }
+
+    .drop-box input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .drop-box img {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: var(--radius-sm);
+      object-fit: contain;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-bottom: 5px;
+    }
+
+    textarea, input[type="text"], input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 74px;
+      resize: vertical;
+    }
+
+    textarea.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .mt-12 { margin-top: 12px; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--sub);
+      border: 1px solid var(--line-soft);
+    }
+
+    .vibe-wrap { margin-top: 14px; }
+    .vibe-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .vibe-list { display: grid; gap: 8px; }
+    .vibe-item {
+      display: grid;
+      grid-template-columns: 1.5fr 0.72fr auto;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-sm);
+      padding: 7px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--grad);
+      border: none;
+      color: #fff;
+    }
+
+    [data-skin="kakaotalk"] .btn-primary { color: #1e1e1e; }
+
+    .btn-del {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 8px;
+    }
+
+    .format-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-top: 12px;
+      font-size: 12.5px;
+    }
+
+    .format-arrow { font-weight: 700; color: var(--accent); }
+
+    .status {
+      margin-top: 10px;
+      min-height: 18px;
+      font-size: 12px;
+      color: var(--sub);
+    }
+    .status.ok { color: var(--ok); }
+    .status.warn { color: var(--warn); }
+    .status.err { color: var(--err); }
+
+    .mobile-dock { display: none; }
+
+    @media (max-width: 860px) {
+      .workspace {
+        display: flex !important;
+        flex-direction: column;
+        margin: 12px auto 86px;
+        padding: 0 12px;
+        gap: 14px;
+      }
+
+      [data-skin="xiaohongshu"] .zone-main {
+        position: static;
+      }
+
+      [data-skin="kakaotalk"] .card-image {
+        border-radius: 16px 16px 16px 4px;
+      }
+
+      [data-skin="kakaotalk"] .card-params {
+        border-radius: 16px 4px 16px 16px;
+      }
+
+      .mobile-dock {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        background: var(--surface);
+        border-top: 1px solid var(--line);
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .dock-btn {
+        flex: 1;
+        appearance: none;
+        border: 1px solid var(--line);
+        background: var(--surface-2);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 7px 8px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .dock-btn.active {
+        background: var(--grad);
+        color: #fff;
+        border-color: transparent;
+      }
+
+      [data-skin="kakaotalk"] .dock-btn.active { color: #1e1e1e; }
+    }
+
+    @media (max-width: 540px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .vibe-item { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">V4</div>
+        <h1 class="brand-title">VibeGram</h1>
+      </div>
+
+      <div class="skin-tabs" id="skinTabs" aria-label="切换布局与风格">
+        <button class="skin-btn active" type="button" data-skin-val="ig-feed">IG 帖子流</button>
+        <button class="skin-btn" type="button" data-skin-val="kakaotalk">KakaoTalk</button>
+        <button class="skin-btn" type="button" data-skin-val="xiaohongshu">小红书</button>
+        <button class="skin-btn" type="button" data-skin-val="studio-dark">暗夜工作室</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <!-- 主区：图片打包与识别 -->
+    <div class="zone-main">
+      <section class="panel card-image">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">图片打包 &amp; 元数据识别</h2>
+            <div class="panel-sub">兼容自建打包图与 NovelAI 原生 PNG</div>
+          </div>
+          <span class="pill" id="detectedSource">未导入</span>
+        </div>
+
+        <div class="panel-body">
+          <div class="drop-box" id="dropzone">
+            <input id="imgInput" type="file" accept="image/*" />
+            <div id="placeholderView">
+              <div style="font-size:26px;margin-bottom:4px;">✦</div>
+              <div style="font-weight:700;font-size:14px;">点击或拖入图片</div>
+              <div style="font-size:12px;color:var(--sub);margin-top:4px;">自动读取正向/负面词、步数、引导值、采样器与 Vibe 强度</div>
+            </div>
+            <img id="previewImg" alt="图片预览" style="display:none;" />
+          </div>
+
+          <div class="chips mt-12" id="fileInfoChips">
+            <span class="chip">#PNG</span>
+            <span class="chip">#JPG</span>
+            <span class="chip">#WebP</span>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" id="packBtn">打包并下载 PNG</button>
+            <button class="btn" type="button" id="copyJsonBtn">复制参数 JSON</button>
+            <button class="btn" type="button" id="clearBtn">清空参数</button>
+          </div>
+          <div class="status" id="imgStatus"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 侧区：画面参数与 Vibe 列表 -->
+    <div class="zone-side">
+      <section class="panel card-params">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">画面参数与 Vibe 列表</h2>
+            <div class="panel-sub">正向词、负面词、步数、引导值、采样器与 Vibe</div>
+          </div>
+          <span class="pill" id="vibeCountTag">0 Vibes</span>
+        </div>
+
+        <div class="panel-body">
+          <div>
+            <label for="posPrompt">正向质量词</label>
+            <textarea id="posPrompt" placeholder="1girl, masterpiece, best quality, absurdres..."></textarea>
+          </div>
+
+          <div class="mt-12">
+            <label for="negPrompt">负面质量词</label>
+            <textarea id="negPrompt" placeholder="nsfw, lowres, bad anatomy, worst quality..."></textarea>
+          </div>
+
+          <div class="grid-3">
+            <div>
+              <label for="steps">步数</label>
+              <input id="steps" type="number" min="1" max="150" value="28" />
+            </div>
+            <div>
+              <label for="cfg">提示词引导值</label>
+              <input id="cfg" type="number" min="0" max="30" step="0.1" value="5.0" />
+            </div>
+            <div>
+              <label for="sampler">采样器</label>
+              <input id="sampler" type="text" value="k_euler_ancestral" />
+            </div>
+          </div>
+
+          <div class="vibe-wrap">
+            <div class="vibe-head">
+              <label style="margin:0;">包含的 Vibe 及强度</label>
+              <button class="btn" type="button" id="addVibeBtn">+ 添加 Vibe</button>
+            </div>
+            <div class="vibe-list" id="vibeList"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 扩展区：Vibe 格式自动转换 -->
+    <div class="zone-extra">
+      <section class="panel card-convert">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Vibe 格式自动转换</h2>
+            <div class="panel-sub">.naiv4vibe.json（柏宝绘）↔ .naiv4vibe（智绘姬）</div>
+          </div>
+          <span class="pill" id="detectedExtPill">待上传识别</span>
+        </div>
+
+        <div class="panel-body">
+          <div>
+            <label for="vibeFileInput">上传 .naiv4vibe.json（柏宝绘格式）或 .naiv4vibe（智绘姬格式）</label>
+            <input id="vibeFileInput" type="file" accept=".json,.naiv4vibe,application/json,text/plain" />
+          </div>
+
+          <div class="format-banner">
+            <div>
+              <span>当前识别：</span>
+              <strong id="currentFmtText">未识别</strong>
+            </div>
+            <div class="format-arrow" id="targetFmtText">上传后自动切换目标格式</div>
+          </div>
+
+          <div class="mt-12">
+            <label for="vibeCode">Vibe 代码区（可上传文件或直接粘贴代码）</label>
+            <textarea id="vibeCode" class="mono" style="min-height:150px;" placeholder="粘贴或上传柏宝绘格式 (.naiv4vibe.json) / 智绘姬格式 (.naiv4vibe) 内容..."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" id="convertAndDownloadBtn">一键转换并下载</button>
+          </div>
+          <div class="status" id="convStatus"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="mobile-dock" id="mobileDock" aria-label="移动端快捷栏">
+    <button class="dock-btn active" type="button" data-target=".card-image">图片/打包</button>
+    <button class="dock-btn" type="button" data-target=".card-params">参数/Vibe</button>
+    <button class="dock-btn" type="button" data-target=".card-convert">格式转换</button>
+  </nav>
+
+  <script>
+    const META_KEYWORD = "NAIV4_PACK_META";
+
+    const state = {
+      fileName: "packed_image.png",
+      imageDataUrl: null,
+      vibes: [{ name: "", strength: 0.6 }],
+      detectedSourceFormat: null,
+      uploadedBaseName: "converted"
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    document.querySelectorAll(".skin-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.documentElement.setAttribute("data-skin", btn.dataset.skinVal);
+        document.querySelectorAll(".skin-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".dock-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".dock-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const el = document.querySelector(btn.dataset.target);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    function setStatus(el, msg, type = "ok") {
+      el.textContent = msg;
+      el.className = "status " + type;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function refreshConversionTargetUI() {
+      const raw = $("vibeCode").value.trim();
+      let current = state.detectedSourceFormat;
+      if (!current && raw) {
+        current = raw.includes("\n") ? "json" : "vibe";
+      }
+
+      if (current === "json") {
+        $("detectedExtPill").textContent = "柏宝绘格式 (.naiv4vibe.json)";
+        $("currentFmtText").textContent = "柏宝绘格式（.naiv4vibe.json · 格式化多行）";
+        $("targetFmtText").textContent = "→ 将转换为：智绘姬格式（.naiv4vibe · 单行）";
+      } else if (current === "vibe") {
+        $("detectedExtPill").textContent = "智绘姬格式 (.naiv4vibe)";
+        $("currentFmtText").textContent = "智绘姬格式（.naiv4vibe · 单行）";
+        $("targetFmtText").textContent = "→ 将转换为：柏宝绘格式（.naiv4vibe.json · 多行）";
+      } else {
+        $("detectedExtPill").textContent = "待上传识别";
+        $("currentFmtText").textContent = "未识别";
+        $("targetFmtText").textContent = "上传后自动切换目标格式";
+      }
+    }
+
+    $("vibeFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith(".naiv4vibe.json") || lower.endsWith(".json")) {
+        state.detectedSourceFormat = "json";
+        state.uploadedBaseName = file.name.replace(/\.naiv4vibe\.json$/i, "").replace(/\.json$/i, "") || "converted";
+      } else if (lower.endsWith(".naiv4vibe")) {
+        state.detectedSourceFormat = "vibe";
+        state.uploadedBaseName = file.name.replace(/\.naiv4vibe$/i, "") || "converted";
+      } else {
+        state.detectedSourceFormat = null;
+        state.uploadedBaseName = file.name.replace(/\.[^.]+$/, "") || "converted";
+      }
+
+      const text = await file.text();
+      $("vibeCode").value = text;
+      if (!state.detectedSourceFormat) {
+        state.detectedSourceFormat = text.includes("\n") ? "json" : "vibe";
+      }
+      refreshConversionTargetUI();
+      setStatus($("convStatus"), `已上传 ${file.name}，点击“一键转换并下载”即可生成另一格式。`, "ok");
+    });
+
+    $("vibeCode").addEventListener("input", () => {
+      if (!$("vibeFileInput").files?.length) {
+        state.detectedSourceFormat = null;
+      }
+      refreshConversionTargetUI();
+    });
+
+    $("convertAndDownloadBtn").addEventListener("click", () => {
+      const raw = $("vibeCode").value.trim();
+      if (!raw) {
+        setStatus($("convStatus"), "请先上传文件或粘贴 Vibe 内容。", "err");
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err) {
+        setStatus($("convStatus"), "不是合法的 JSON 结构，无法转换：" + err.message, "err");
+        return;
+      }
+
+      let sourceFmt = state.detectedSourceFormat;
+      if (!sourceFmt) {
+        sourceFmt = raw.includes("\n") ? "json" : "vibe";
+      }
+
+      if (sourceFmt === "json") {
+        const singleLine = JSON.stringify(parsed);
+        $("vibeCode").value = singleLine;
+        const outName = `${state.uploadedBaseName}.naiv4vibe`;
+        downloadBlob(new Blob([singleLine], { type: "application/octet-stream" }), outName);
+        state.detectedSourceFormat = "vibe";
+        refreshConversionTargetUI();
+        setStatus($("convStatus"), `已从柏宝绘格式转为智绘姬格式并下载：${outName}`, "ok");
+      } else {
+        const prettyJson = JSON.stringify(parsed, null, 2);
+        $("vibeCode").value = prettyJson;
+        const outName = `${state.uploadedBaseName}.naiv4vibe.json`;
+        downloadBlob(new Blob([prettyJson], { type: "application/json" }), outName);
+        state.detectedSourceFormat = "json";
+        refreshConversionTargetUI();
+        setStatus($("convStatus"), `已从智绘姬格式转为柏宝绘格式并下载：${outName}`, "ok");
+      }
+    });
+
+    function updateVibeCounter() {
+      const count = state.vibes.filter((v) => v.name.trim() !== "" || Number(v.strength) !== 0).length;
+      $("vibeCountTag").textContent = `${count} Vibe${count === 1 ? "" : "s"}`;
+    }
+
+    function renderVibes() {
+      const box = $("vibeList");
+      box.innerHTML = "";
+      state.vibes.forEach((v, idx) => {
+        const row = document.createElement("div");
+        row.className = "vibe-item";
+        row.innerHTML = `
+          <input type="text" placeholder="Vibe 名称" value="${escapeHtml(v.name ?? "")}" data-idx="${idx}" data-field="name" />
+          <input type="number" step="0.01" min="-2" max="2" placeholder="强度" value="${v.strength ?? 0.6}" data-idx="${idx}" data-field="strength" />
+          <button class="btn btn-del" type="button" data-del="${idx}">✕</button>
+        `;
+        box.appendChild(row);
+      });
+
+      box.querySelectorAll("input").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          state.vibes[idx][field] = field === "strength" ? Number(e.target.value) : e.target.value;
+          updateVibeCounter();
+        });
+      });
+
+      box.querySelectorAll("button[data-del]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number(e.target.dataset.del);
+          state.vibes.splice(idx, 1);
+          if (state.vibes.length === 0) state.vibes.push({ name: "", strength: 0.6 });
+          renderVibes();
+        });
+      });
+
+      updateVibeCounter();
+    }
+
+    function getFormMetadata() {
+      return {
+        positivePrompt: $("posPrompt").value,
+        negativePrompt: $("negPrompt").value,
+        steps: Number($("steps").value) || 28,
+        cfgScale: Number($("cfg").value) || 5,
+        sampler: $("sampler").value.trim(),
+        vibes: state.vibes.filter((v) => v.name.trim() !== "" || Number(v.strength) !== 0)
+      };
+    }
+
+    function applyMetadataToForm(meta) {
+      if (!meta || typeof meta !== "object") return;
+      if (typeof meta.positivePrompt === "string") $("posPrompt").value = meta.positivePrompt;
+      if (typeof meta.negativePrompt === "string") $("negPrompt").value = meta.negativePrompt;
+      if (meta.steps !== undefined && meta.steps !== null) $("steps").value = meta.steps;
+      if (meta.cfgScale !== undefined && meta.cfgScale !== null) $("cfg").value = meta.cfgScale;
+      if (typeof meta.sampler === "string" && meta.sampler.trim() !== "") $("sampler").value = meta.sampler;
+
+      if (Array.isArray(meta.vibes) && meta.vibes.length > 0) {
+        state.vibes = meta.vibes.map((v, idx) => ({
+          name: v.name ?? v.label ?? v.id ?? `Vibe #${idx + 1}`,
+          strength: Number(v.strength ?? v.reference_strength ?? 0.6)
+        }));
+      } else {
+        state.vibes = [{ name: "", strength: 0.6 }];
+      }
+      renderVibes();
+    }
+
+    const crcTable = (() => {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        t[n] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function makePngChunk(typeStr, dataBytes) {
+      const typeBytes = new TextEncoder().encode(typeStr);
+      const len = dataBytes.length;
+      const chunk = new Uint8Array(12 + len);
+      const view = new DataView(chunk.buffer);
+      view.setUint32(0, len, false);
+      chunk.set(typeBytes, 4);
+      chunk.set(dataBytes, 8);
+      const crcInput = new Uint8Array(4 + len);
+      crcInput.set(typeBytes, 0);
+      crcInput.set(dataBytes, 4);
+      view.setUint32(8 + len, crc32(crcInput), false);
+      return chunk;
+    }
+
+    function injectPngTextChunk(pngArrayBuffer, keyword, textValue) {
+      const bytes = new Uint8Array(pngArrayBuffer);
+      const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+      for (let i = 0; i < 8; i++) {
+        if (bytes[i] !== sig[i]) throw new Error("不是有效的 PNG 文件");
+      }
+
+      const kwBytes = new TextEncoder().encode(keyword);
+      const utf8Bytes = new TextEncoder().encode(textValue);
+      const payload = new Uint8Array(kwBytes.length + 1 + utf8Bytes.length);
+      payload.set(kwBytes, 0);
+      payload[kwBytes.length] = 0;
+      payload.set(utf8Bytes, kwBytes.length + 1);
+
+      const newChunk = makePngChunk("tEXt", payload);
+      const view = new DataView(bytes.buffer);
+      let pos = 8;
+      let iendPos = -1;
+
+      while (pos + 8 <= bytes.length) {
+        const chunkLen = view.getUint32(pos, false);
+        const type = String.fromCharCode(bytes[pos + 4], bytes[pos + 5], bytes[pos + 6], bytes[pos + 7]);
+        if (type === "IEND") {
+          iendPos = pos;
+          break;
+        }
+        pos += 12 + chunkLen;
+      }
+      if (iendPos === -1) throw new Error("未找到 PNG IEND 块");
+
+      const out = new Uint8Array(bytes.length + newChunk.length);
+      out.set(bytes.slice(0, iendPos), 0);
+      out.set(newChunk, iendPos);
+      out.set(bytes.slice(iendPos), iendPos + newChunk.length);
+      return out.buffer;
+    }
+
+    function decodeLatin1(uint8Arr) {
+      return Array.from(uint8Arr).map((b) => String.fromCharCode(b)).join("");
+    }
+
+    function parseItxtPayload(data) {
+      const null1 = data.indexOf(0);
+      if (null1 <= 0) return null;
+      const kw = new TextDecoder().decode(data.slice(0, null1));
+      if (null1 + 3 > data.length) return null;
+      const compFlag = data[null1 + 1];
+      const compMethod = data[null1 + 2];
+      if (compFlag !== 0 || compMethod !== 0) return null;
+
+      let idx = null1 + 3;
+      const null2 = data.indexOf(0, idx);
+      if (null2 < 0) return null;
+      idx = null2 + 1;
+      const null3 = data.indexOf(0, idx);
+      if (null3 < 0) return null;
+      const text = new TextDecoder().decode(data.slice(null3 + 1));
+      return { kw, text };
+    }
+
+    function parseNovelAiCommentJson(rawStr) {
+      const obj = JSON.parse(rawStr);
+      let commentObj = obj;
+      if (typeof obj.Comment === "string") {
+        try { commentObj = JSON.parse(obj.Comment); } catch (_) {}
+      }
+
+      const vibes = [];
+      if (Array.isArray(commentObj.vibes)) {
+        commentObj.vibes.forEach((v, i) => {
+          vibes.push({
+            name: v.name || v.label || v.id || `NAI Vibe #${i + 1}`,
+            strength: Number(v.strength ?? v.reference_strength ?? 0.6)
+          });
+        });
+      }
+
+      if (vibes.length === 0 && Array.isArray(commentObj.reference_strength_multiple)) {
+        commentObj.reference_strength_multiple.forEach((s, i) => {
+          vibes.push({
+            name: `NAI Vibe #${i + 1}`,
+            strength: Number(s)
+          });
+        });
+      }
+
+      return {
+        positivePrompt: commentObj.prompt ?? obj.prompt ?? "",
+        negativePrompt: commentObj.uc ?? commentObj.negative_prompt ?? obj.uc ?? "",
+        steps: commentObj.steps ?? obj.steps ?? 28,
+        cfgScale: commentObj.scale ?? commentObj.cfg_scale ?? obj.scale ?? 5,
+        sampler: commentObj.sampler ?? obj.sampler ?? "k_euler_ancestral",
+        vibes
+      };
+    }
+
+    function extractAllMetadata(pngArrayBuffer) {
+      const bytes = new Uint8Array(pngArrayBuffer);
+      const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+      for (let i = 0; i < 8; i++) {
+        if (bytes[i] !== sig[i]) return null;
+      }
+
+      const view = new DataView(bytes.buffer);
+      let pos = 8;
+      const textChunks = {};
+
+      while (pos + 8 <= bytes.length) {
+        const chunkLen = view.getUint32(pos, false);
+        if (pos + 12 + chunkLen > bytes.length) break;
+        const type = String.fromCharCode(bytes[pos + 4], bytes[pos + 5], bytes[pos + 6], bytes[pos + 7]);
+        const data = bytes.slice(pos + 8, pos + 8 + chunkLen);
+
+        if (type === "tEXt") {
+          const nullIdx = data.indexOf(0);
+          if (nullIdx > 0) {
+            const kw = new TextDecoder().decode(data.slice(0, nullIdx));
+            const utf8Val = new TextDecoder().decode(data.slice(nullIdx + 1));
+            textChunks[kw] = utf8Val || decodeLatin1(data.slice(nullIdx + 1));
+          }
+        } else if (type === "iTXt") {
+          const parsed = parseItxtPayload(data);
+          if (parsed && parsed.kw) {
+            textChunks[parsed.kw] = parsed.text;
+          }
+        }
+
+        if (type === "IEND") break;
+        pos += 12 + chunkLen;
+      }
+
+      if (textChunks[META_KEYWORD]) {
+        try {
+          return {
+            source: "自建打包图",
+            meta: JSON.parse(textChunks[META_KEYWORD])
+          };
+        } catch (_) {}
+      }
+
+      for (const key of ["Comment", "Description"]) {
+        if (textChunks[key]) {
+          try {
+            return {
+              source: "NovelAI 原图",
+              meta: parseNovelAiCommentJson(textChunks[key])
+            };
+          } catch (_) {}
+        }
+      }
+
+      return null;
+    }
+
+    async function fileToPngBuffer(file) {
+      const ab = await file.arrayBuffer();
+      const head = new Uint8Array(ab.slice(0, 8));
+      const isPng = head[0] === 137 && head[1] === 80 && head[2] === 78 && head[3] === 71;
+      if (isPng) return ab;
+
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0);
+      const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+      return await blob.arrayBuffer();
+    }
+
+    async function handleImageFile(file) {
+      if (!file) return;
+      state.fileName = file.name.replace(/\.[^.]+$/, "") + "_packed.png";
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.imageDataUrl = reader.result;
+        $("placeholderView").style.display = "none";
+        $("previewImg").src = reader.result;
+        $("previewImg").style.display = "block";
+      };
+      reader.readAsDataURL(file);
+
+      const kb = (file.size / 1024).toFixed(1);
+      $("fileInfoChips").innerHTML = `
+        <span class="chip">${escapeHtml(file.name)}</span>
+        <span class="chip">${kb} KB</span>
+      `;
+
+      try {
+        const ab = await file.arrayBuffer();
+        const extracted = extractAllMetadata(ab);
+        if (extracted && extracted.meta) {
+          applyMetadataToForm(extracted.meta);
+          $("detectedSource").textContent = extracted.source;
+          setStatus($("imgStatus"), `已识别 ${extracted.source} 元数据并自动填入。`, "ok");
+        } else {
+          $("detectedSource").textContent = "无内嵌元数据";
+          setStatus($("imgStatus"), "未检测到内嵌元数据，可手动填写后打包。", "warn");
+        }
+      } catch (_) {
+        $("detectedSource").textContent = "普通图片";
+        setStatus($("imgStatus"), "图片已加载，导出时将自动转存为带元数据的 PNG。", "ok");
+      }
+    }
+
+    $("imgInput").addEventListener("change", (e) => handleImageFile(e.target.files?.[0]));
+
+    const dropzone = $("dropzone");
+    ["dragenter", "dragover"].forEach((ev) => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach((ev) => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+      });
+    });
+    dropzone.addEventListener("drop", (e) => {
+      const f = e.dataTransfer?.files?.[0];
+      if (f) handleImageFile(f);
+    });
+
+    $("packBtn").addEventListener("click", async () => {
+      const file = $("imgInput").files?.[0];
+      if (!file && !state.imageDataUrl) {
+        setStatus($("imgStatus"), "请先选择或拖入一张图片。", "err");
+        return;
+      }
+      try {
+        let pngBuf;
+        if (file) {
+          pngBuf = await fileToPngBuffer(file);
+        } else {
+          const resp = await fetch(state.imageDataUrl);
+          pngBuf = await resp.arrayBuffer();
+        }
+        const metaStr = JSON.stringify(getFormMetadata());
+        const packedBuf = injectPngTextChunk(pngBuf, META_KEYWORD, metaStr);
+        const blob = new Blob([packedBuf], { type: "image/png" });
+        downloadBlob(blob, state.fileName);
+        setStatus($("imgStatus"), `已导出打包图片：${state.fileName}`, "ok");
+      } catch (err) {
+        setStatus($("imgStatus"), "打包失败：" + err.message, "err");
+      }
+    });
+
+    $("copyJsonBtn").addEventListener("click", async () => {
+      const txt = JSON.stringify(getFormMetadata(), null, 2);
+      try {
+        await navigator.clipboard.writeText(txt);
+        setStatus($("imgStatus"), "已复制参数 JSON。", "ok");
+      } catch (_) {
+        setStatus($("imgStatus"), "复制失败，请手动复制。", "warn");
+      }
+    });
+
+    $("clearBtn").addEventListener("click", () => {
+      $("posPrompt").value = "";
+      $("negPrompt").value = "";
+      $("steps").value = 28;
+      $("cfg").value = 5.0;
+      $("sampler").value = "k_euler_ancestral";
+      state.vibes = [{ name: "", strength: 0.6 }];
+      $("detectedSource").textContent = state.imageDataUrl ? "已重置" : "未导入";
+      renderVibes();
+      setStatus($("imgStatus"), "已重置参数与 Vibe 列表。", "ok");
+    });
+
+    $("addVibeBtn").addEventListener("click", () => {
+      state.vibes.push({ name: "", strength: 0.6 });
+      renderVibes();
+    });
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    renderVibes();
+    refreshConversionTargetUI();
+  </script>
+  <style>
+/* ---------- 新工作区：不继承旧的三卡布局 ---------- */
+html[data-custom] #workspace,
+html[data-custom] #mobileDock { display:none !important }
+#vx[hidden], #vx [hidden] { display:none !important }
+#vx {
+  --paper:#fff; --text:#242424; --secondary:#606771; --rule:#dadde1;
+  color:var(--text); font:14px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  isolation:isolate;
+}
+#vx *, #vx *::before, #vx *::after { box-sizing:border-box }
+#vx :is(h2,h3,p,figure) { margin:0 }
+#vx button { cursor:pointer; font:inherit }
+#vx :is(button,input,textarea,summary):focus-visible {
+  outline:3px solid #5288cb; outline-offset:2px
+}
+#vx button:not(.btn) {
+  color:inherit; background:none; border:0; padding:9px 13px
+}
+#vx .btn { min-height:40px; line-height:1.3 }
+#vx [data-slot] { min-width:0 }
+#vx :is(input,textarea) { min-width:0; max-width:100%; color:inherit }
+#vx textarea { display:block; width:100%; resize:vertical }
+#vx label { color:var(--secondary); font-size:12px }
+#vx .vx-kicker {
+  color:var(--secondary); font:600 10px/1.5 ui-monospace,monospace;
+  letter-spacing:.16em; text-transform:uppercase
+}
+#vx .vx-muted { color:var(--secondary); font-size:12px }
+#vx .vx-line { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+#vx .vx-spread { display:flex; align-items:center; justify-content:space-between; gap:10px }
+#vx .vx-line > [data-slot] { display:contents }
+#vx .vx-status .status:empty { display:none }
+#vx .status { overflow-wrap:anywhere }
+#vx .drop-box {
+  border:none; border-radius:inherit; min-height:0; width:100%; height:100%;
+  position:relative; display:grid; place-items:center; overflow:hidden
+}
+#vx .drop-box input[type=file] { width:100%; height:100%; z-index:2 }
+#vx .drop-box img { max-width:100%; max-height:100%; object-fit:contain }
+#vx .drop-box:focus-within { outline:3px solid #5288cb; outline-offset:-4px }
+#vx .chips { margin:0; overflow-wrap:anywhere }
+#vx .vx-fields { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+#vx .vx-fields > :last-child { grid-column:1/-1 }
+#vx .vx-field label { display:block; margin-bottom:5px }
+#vx .vx-vibes { display:grid; gap:10px }
+#vx .vx-vibes .vibe-item {
+  grid-template-columns:minmax(0,1fr) minmax(55px,.38fr) auto
+}
+#vx .vx-route {
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px;
+  font-size:12px; overflow-wrap:anywhere
+}
+#vx .vx-code { margin:12px 0 }
+#vx .vx-code summary { cursor:pointer; font-size:12px; padding:8px 0 }
+#vx .vx-code textarea { font:12px/1.5 ui-monospace,monospace }
+
+/* ---------- Kakao：会话列表 / 聊天记录 / 附件 ---------- */
+html[data-custom="kakaotalk"] { --bg:#e9edf0 }
+#vx .kt {
+  display:grid; grid-template-columns:250px minmax(0,1fr);
+  max-width:1080px; margin:24px auto; height:min(790px,calc(100dvh - 106px));
+  background:#b8ccda; border-radius:20px; overflow:hidden;
+  box-shadow:0 18px 55px #22364a23
+}
+#vx .kt-list { padding:28px 12px; background:#fff; border-right:1px solid #0001 }
+#vx .kt-list h2 { font-size:29px; letter-spacing:-1.5px; margin:3px 12px 24px }
+#vx .kt-list .vx-kicker { margin-left:13px }
+#vx .kt-room {
+  width:100%; display:grid; grid-template-columns:44px 1fr;
+  text-align:left; align-items:center; gap:12px; border-radius:12px
+}
+#vx .kt-room[aria-pressed=true] { background:#f1f2f4 }
+#vx .kt-icon {
+  display:grid; place-items:center; width:44px; height:44px; border-radius:16px;
+  background:#ffe352; font:bold 18px Georgia,serif
+}
+#vx .kt-room:last-child .kt-icon { background:#ddd6f5 }
+#vx .kt-room small { display:block; color:#666; margin-top:2px }
+#vx .kt-main { display:grid; grid-template-rows:auto minmax(0,1fr) auto; min-height:0 }
+#vx .kt-head { padding:14px 20px; border-bottom:1px solid #0001 }
+#vx .kt-head h3 { font-size:17px }
+#vx .kt-scroll { overflow:auto; overscroll-behavior:contain; padding:18px clamp(14px,4vw,48px) }
+#vx .kt-date {
+  width:max-content; margin:0 auto 20px; padding:3px 11px;
+  color:#344958; background:#ffffff68; border-radius:20px; font-size:11px
+}
+#vx .kt-msg { width:min(86%,470px); margin:0 0 19px }
+#vx .kt-msg.mine { margin-left:auto }
+#vx .kt-who { display:block; color:#344958; font-size:11px; margin:0 3px 5px }
+#vx .mine .kt-who { text-align:right }
+#vx .kt-bubble {
+  padding:13px 15px; background:white; border-radius:3px 17px 17px;
+  box-shadow:0 2px 2px #1c37410c; overflow-wrap:anywhere
+}
+#vx .mine .kt-bubble { background:#ffeb53; border-radius:17px 3px 17px 17px }
+#vx .kt-picture { height:215px; padding:0!important; overflow:hidden }
+#vx .kt-picture .drop-box { background:#edf2f4 }
+#vx .kt-bubble textarea:not(.mono) {
+  background:transparent; border:0; padding:2px; min-height:62px; box-shadow:none
+}
+#vx .kt-bubble .vibe-item { background:#f5f6f7; border:0 }
+#vx .kt-bubble details summary { cursor:pointer; font-weight:600 }
+#vx .kt-bubble details[open] summary { margin-bottom:12px }
+#vx .kt-foot { background:white; padding:10px 18px; border-top:1px solid #0001 }
+#vx .kt-foot .btn-primary { color:#241f09; background:#ffe548 }
+#vx .kt-back { display:none }
+
+/* ---------- 小红书：封面 / 正文排版 / 底部工具抽屉 ---------- */
+html[data-custom="xiaohongshu"] { --bg:#f7f6f4 }
+#vx .note {
+  display:grid; grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);
+  max-width:1110px; margin:32px auto 80px; background:#fff; overflow:clip;
+  border:1px solid #e6e3df; border-radius:22px
+}
+#vx .note-cover {
+  position:sticky; top:60px; align-self:start; height:min(78dvh,760px);
+  display:grid; grid-template-rows:1fr auto; background:#ece9e4; min-width:0
+}
+#vx .note-cover .drop-box {
+  background:radial-gradient(ellipse at 78% 20%,#f6dfd0,transparent 53%),
+    linear-gradient(145deg,#e3e9de,#f5f1ea 58%,#dfd9cf); border-radius:0
+}
+#vx .note-cover .drop-box:has(img[src]) { background:#efedea }
+#vx .note-cover figcaption {
+  background:#f9f8f5; padding:12px 20px; display:flex; align-items:center;
+  justify-content:space-between; gap:10px; border-top:1px solid #e7e4df
+}
+#vx .note-page { min-width:0; padding:clamp(18px,3vw,42px) }
+#vx .note-byline { display:flex; align-items:center; gap:10px; margin-bottom:26px }
+#vx .note-avatar {
+  width:36px; height:36px; border-radius:50%; display:grid; place-items:center;
+  font:italic bold 20px Georgia,serif; color:#fff; background:#b55246
+}
+#vx .note-page h2 { font-size:clamp(26px,3vw,38px); line-height:1.16; letter-spacing:-.055em }
+#vx .note-tags { color:#49677e; margin:10px 0 25px; font-size:13px }
+#vx .note-section { margin:22px 0 }
+#vx .note-section h3 { font-size:16px; margin:0 0 9px }
+#vx .note-section textarea:not(.mono) {
+  background:transparent; border:none; border-radius:0; padding:3px 0;
+  line-height:1.85; font-size:15px; min-height:68px
+}
+#vx .note-section.negative { border-left:3px solid #e7bbb2; padding-left:14px }
+#vx .note-settings { border-block:1px solid #ece9e6; padding:14px 0 }
+#vx .note-settings summary { cursor:pointer; font-weight:650 }
+#vx .note-settings .vx-fields { margin-top:12px }
+#vx .note-page .vibe-item { border:0; border-bottom:1px dashed #ddd; background:none; border-radius:0 }
+#vx .note-page .vibe-item input { background:#faf9f7 }
+#vx .note-actions { border-top:1px solid #eee; padding-top:15px }
+#vx .note-actions .btn-primary { border-radius:30px; background:#df2446; color:#fff }
+#vx .note-sheet {
+  width:min(460px,94vw); border:0; border-radius:20px; padding:24px;
+  color:#282422; background:white; box-shadow:0 16px 70px #0002;
+  max-height:80dvh; overflow:auto
+}
+#vx .note-sheet::backdrop { background:#24212666 }
+#vx .note-sheet h3 { font-size:20px }
+#vx .note-sheet .vx-route { margin:16px 0; padding:12px; background:#fff4f3 }
+
+/* ---------- Studio：常驻画布 / 工具轨 / 独立检查器 ---------- */
+html[data-custom="studio-dark"] { --bg:#15171b }
+#vx .studio {
+  --text:#e7e9eb; --secondary:#a8b0ba;
+  color:var(--text); display:grid;
+  grid-template-columns:78px minmax(0,1fr) minmax(280px,340px);
+  grid-template-rows:auto minmax(0,1fr);
+  height:calc(100dvh - 58px); min-height:450px; background:#191b20
+}
+#vx .st-strip {
+  grid-column:1/-1; display:flex; justify-content:space-between; align-items:center;
+  flex-wrap:wrap; gap:8px; padding:8px 17px; background:#22252a; border-bottom:1px solid #3a3c43
+}
+#vx .st-strip strong { font:600 12px ui-monospace,monospace; letter-spacing:.13em }
+#vx .st-strip .btn-primary { background:#cfeca3; color:#172015 }
+#vx .st-tools { background:#202228; display:flex; flex-direction:column; padding:12px 5px; gap:6px }
+#vx .st-tools button { display:grid; justify-items:center; gap:3px; border-radius:6px; font-size:11px }
+#vx .st-tools b { font:18px ui-monospace,monospace }
+#vx .st-tools button[aria-pressed=true] { background:#393f3b; color:#cbefab }
+#vx .st-stage {
+  display:grid; min-width:0; min-height:0; grid-template-rows:1fr auto;
+  padding:clamp(10px,2vw,26px); background-color:#181a1e;
+  background-image:conic-gradient(#202228 25%,transparent 0 50%,#202228 0 75%,transparent 0);
+  background-size:20px 20px
+}
+#vx .st-stage .drop-box { background:transparent; padding:8px }
+#vx .st-stage .drop-box img { border-radius:0; box-shadow:0 7px 34px #0005 }
+#vx .st-stage footer { background:#181a1ee6; padding:7px 10px; border-radius:4px }
+#vx .st-inspector { overflow:auto; min-height:0; background:#24272d; border-left:1px solid #3b3e45 }
+#vx .st-inspector header { padding:17px; border-bottom:1px solid #3c4046 }
+#vx .st-pane { padding:16px; display:grid; gap:16px }
+#vx .st-pane :is(input,textarea) { background:#181a1e; border:1px solid #44484e; border-radius:4px }
+#vx .st-pane .vx-vibes .vibe-item { background:#303339; border-radius:4px }
+#vx .st-pane .vx-route { border-left:2px solid #c7e7a4; padding-left:10px }
+#vx .st-pane .vx-code textarea { max-height:240px }
+#vx .st-stage .status { margin:0; min-height:0 }
+
+/* ---------- 手机上是三种不同的导航，不是统一堆成一列 ---------- */
+@media(max-width:760px) {
+  html[data-custom] .topbar-inner { padding:7px 10px; flex-wrap:nowrap }
+  html[data-custom] .brand-title { display:none }
+  html[data-custom] .skin-tabs { flex-wrap:nowrap; overflow-x:auto; min-width:0 }
+  html[data-custom] .skin-btn { white-space:nowrap; padding:7px 10px; font-size:11px }
+  #vx input:not([type=file]), #vx textarea { font-size:16px }
+  #vx .kt { height:calc(100dvh - 50px); min-height:240px; margin:0; border-radius:0; grid-template-columns:1fr }
+  #vx .kt[data-view=list] .kt-main,
+  #vx .kt[data-view=room] .kt-list { display:none }
+  #vx .kt-back { display:block }
+  #vx .kt-head { padding:6px 12px }
+  #vx .kt-foot { padding-bottom:max(9px,env(safe-area-inset-bottom)) }
+  #vx .kt-msg { width:88% }
+  #vx .kt-room { min-height:72px }
+  #vx .note { display:block; border:0; border-radius:0; margin:0 0 76px }
+  #vx .note-cover { position:relative; top:auto; height:clamp(240px,47dvh,420px) }
+  #vx .note-page { padding:20px 22px }
+  #vx .note-byline { margin-bottom:16px }
+  #vx .note-actions {
+    position:fixed; bottom:0; left:0; right:0; z-index:5; background:#fff;
+    padding:9px 15px max(9px,env(safe-area-inset-bottom)); justify-content:space-between
+  }
+  #vx .note-sheet {
+    margin:auto 0 0; width:100%; max-width:none; border-radius:22px 22px 0 0;
+    padding-bottom:max(22px,env(safe-area-inset-bottom))
+  }
+  #vx .studio {
+    height:calc(100dvh - 50px); min-height:350px;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto minmax(100px,.85fr) auto minmax(100px,1fr)
+  }
+  #vx .st-strip { grid-row:1; padding:5px 10px }
+  #vx .st-strip strong { font-size:10px }
+  #vx .st-strip .btn { min-height:32px; padding:5px 10px }
+  #vx .st-stage { grid-row:2; padding:4px }
+  #vx .st-stage footer:has(.status:empty) { display:none }
+  #vx .st-tools { grid-row:3; flex-direction:row; padding:5px; border-block:1px solid #44484d }
+  #vx .st-tools button { flex:1; display:flex; justify-content:center; align-items:center; padding:7px 2px }
+  #vx .st-tools b { font-size:13px }
+  #vx .st-inspector { grid-row:4; border:0; padding-bottom:env(safe-area-inset-bottom) }
+  #vx .st-inspector header { padding:8px 15px }
+  #vx .st-inspector header .vx-kicker { display:none }
+}
+@media (prefers-reduced-motion:reduce) {
+  #vx *,html[data-custom] * { scroll-behavior:auto!important; transition:none!important }
+}
+</style>
+
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const ws = document.getElementById('workspace');
+  if (!ws || document.getElementById('vx')) return;
+
+  const host = document.createElement('div');
+  host.id = 'vx';
+  host.hidden = true;
+  ws.after(host);
+
+  // 给每个真实控件留下原位。回到 INS 时还原，不克隆有状态的元素。
+  const ids = [
+    'dropzone','fileInfoChips','detectedSource','imgStatus','packBtn','copyJsonBtn',
+    'clearBtn','posPrompt','negPrompt','steps','cfg','sampler','vibeCountTag',
+    'addVibeBtn','vibeList','vibeFileInput','currentFmtText','targetFmtText',
+    'vibeCode','convertAndDownloadBtn','convStatus'
+  ];
+  const controls = new Map();
+  for (const id of ids) {
+    const node = document.getElementById(id);
+    if (!node) { console.warn('界面补丁未启用：缺少 #' + id); return; }
+    const anchor = document.createComment('home:' + id);
+    node.before(anchor);
+    controls.set(id,{node,anchor});
+  }
+  const slot = id => `<div data-slot="${id}"></div>`;
+  const field = (id,title) =>
+    `<div class="vx-field"><label for="${id}">${title}</label>${slot(id)}</div>`;
+  const settings = () => `<div class="vx-fields">
+    ${field('steps','步数 · Steps')}${field('cfg','引导值 · CFG')}${field('sampler','采样器 · Sampler')}
+  </div>`;
+  const vibes = () => `<div class="vx-vibes">
+    <div class="vx-spread">${slot('vibeCountTag')}${slot('addVibeBtn')}</div>${slot('vibeList')}
+  </div>`;
+  const source = () => `<div class="vx-route">${slot('currentFmtText')}${slot('targetFmtText')}</div>`;
+  const upload = () => field('vibeFileInput','选择柏宝绘 .json 或智绘姬 .naiv4vibe 文件');
+  const code = () => `<details class="vx-code"><summary>查看源文件或粘贴 JSON</summary>
+    <label for="vibeCode">Vibe 内容</label>${slot('vibeCode')}</details>`;
+  const stat = id => `<div class="vx-status" role="status">${slot(id)}</div>`;
+  const btn = (action,text) => `<button type="button" data-act="${action}">${text}</button>`;
+
+  function chat() {
+    const msg = (who,content,mine=false,extra='') => `<div class="kt-msg ${mine?'mine':''}">
+      <span class="kt-who">${who}</span><div class="kt-bubble ${extra}">${content}</div></div>`;
+    return `<div class="kt" data-view="list">
+      <aside class="kt-list">
+        <div class="vx-kicker">Private workspace</div><h2>聊天</h2>
+        <button type="button" class="kt-room" data-act="chat-photo" aria-pressed="true">
+          <span class="kt-icon">P.</span><span><b>我的图片</b><small>附件、提示词与生成回执</small></span>
+        </button>
+        <button type="button" class="kt-room" data-act="chat-file" aria-pressed="false">
+          <span class="kt-icon">⇄</span><span><b>文件助手</b><small>柏宝绘 ↔ 智绘姬</small></span>
+        </button>
+      </aside>
+      <section class="kt-main">
+        <header class="kt-head vx-line">
+          <button type="button" class="kt-back" data-act="chat-back" aria-label="返回聊天列表">‹ 返回</button>
+          <div><h3 data-chat-title>我的图片</h3><small>私人会话 · 仅在本机处理</small></div>
+        </header>
+        <div class="kt-scroll">
+          <div class="kt-date">本地会话</div>
+          <div data-room="photo">
+            ${msg('我 · 图片附件',slot('dropzone'),true,'kt-picture')}
+            ${msg('图片助手 · 识别回执',slot('detectedSource')+slot('fileInfoChips')+stat('imgStatus'))}
+            ${msg('<label for="posPrompt">我 · 正向提示词</label>',slot('posPrompt'),true)}
+            ${msg('<label for="negPrompt">我 · 负面提示词</label>',slot('negPrompt'),true)}
+            ${msg('图片助手 · 拍摄清单',`<details open><summary>生成设置</summary>${settings()}</details>`)}
+            ${msg('图片助手 · 参考附件',vibes())}
+            <div class="vx-line">${slot('copyJsonBtn')}${slot('clearBtn')}</div>
+          </div>
+          <div data-room="file" hidden>
+            ${msg('文件助手','发来一个 Vibe 文件，我会按后缀识别要转换的方向。')}
+            ${msg('我 · 文件附件',upload(),true)}
+            ${msg('文件助手 · 转换回执',source()+code()+stat('convStatus'))}
+          </div>
+        </div>
+        <footer class="kt-foot">
+          <div class="vx-spread" data-foot="photo">${btn('pick','＋ 选择图片')}${slot('packBtn')}</div>
+          <div class="vx-spread" data-foot="file" hidden><small>附件转换</small>${slot('convertAndDownloadBtn')}</div>
+        </footer>
+      </section>
+    </div>`;
+  }
+
+  function note() {
+    return `<article class="note">
+      <figure class="note-cover">
+        ${slot('dropzone')}
+        <figcaption><span class="vx-kicker">Cover / 01</span>${slot('detectedSource')}</figcaption>
+      </figure>
+      <div class="note-page">
+        <div class="note-byline"><span class="note-avatar">v.</span>
+          <div><b>我的创作笔记</b><div class="vx-muted">本地草稿 · 不会发布</div></div>
+        </div>
+        <div class="vx-kicker">Creator's notebook &nbsp; / &nbsp; 01</div>
+        <h2>这张图，是怎么做的？</h2>
+        <div class="note-tags">#画面记录 &nbsp; #提示词 &nbsp; #Vibe参考</div>
+        ${slot('fileInfoChips')}
+        <section class="note-section"><h3><label for="posPrompt">01　画面描述</label></h3>${slot('posPrompt')}</section>
+        <section class="note-section negative"><h3><label for="negPrompt">不希望出现的内容</label></h3>${slot('negPrompt')}</section>
+        <details class="note-settings" open><summary>创作设置</summary>${settings()}</details>
+        <section class="note-section"><h3>参考手记</h3>${vibes()}</section>
+        ${stat('imgStatus')}
+        <div class="vx-line">${slot('clearBtn')}</div>
+        <footer class="note-actions vx-line">
+          ${btn('sheet-open','⇄ 转换工具')}${slot('copyJsonBtn')}${slot('packBtn')}
+        </footer>
+      </div>
+      <dialog class="note-sheet" aria-labelledby="vx-sheet-title">
+        <div class="vx-spread"><span class="vx-kicker">Notebook tools / 02</span>${btn('sheet-close','关闭 ×')}</div>
+        <h3 id="vx-sheet-title">转换 Vibe 附件</h3>
+        <p class="vx-muted" style="margin:4px 0 18px">上传后，下载另一种格式。</p>
+        ${upload()}${source()}${code()}${slot('convertAndDownloadBtn')}${stat('convStatus')}
+      </dialog>
+    </article>`;
+  }
+
+  function studio() {
+    const tools = [['text','T','提示词'],['tune','≡','采样'],['refs','◇','Vibe'],['file','⇄','转换']];
+    const pane = (key,content) => `<section class="st-pane" data-pane="${key}" ${key==='text'?'':'hidden'}>${content}</section>`;
+    return `<section class="studio">
+      <header class="st-strip"><strong>DARKROOM / LOCAL</strong>
+        <div class="vx-line">${btn('pick','＋ 导入图片')}${slot('packBtn')}</div>
+      </header>
+      <nav class="st-tools" aria-label="检查器工具">${tools.map(([key,i,name])=>
+        `<button type="button" data-act="tool-${key}" aria-pressed="${key==='text'}"><b>${i}</b>${name}</button>`
+      ).join('')}</nav>
+      <div class="st-stage">${slot('dropzone')}<footer>${stat('imgStatus')}</footer></div>
+      <aside class="st-inspector"><header><div class="vx-kicker">Inspector</div><h3 data-inspector>提示词</h3></header>
+        ${pane('text',slot('detectedSource')+field('posPrompt','正向 / Positive')+
+          field('negPrompt','负面 / Negative')+`<div class="vx-line">${slot('copyJsonBtn')}${slot('clearBtn')}</div>`)}
+        ${pane('tune',settings()+slot('fileInfoChips'))}
+        ${pane('refs',vibes())}
+        ${pane('file',upload()+source()+code()+slot('convertAndDownloadBtn')+stat('convStatus'))}
+      </aside>
+    </section>`;
+  }
+
+  const views = {kakaotalk:chat,xiaohongshu:note,'studio-dark':studio};
+  const skinButtons = [...document.querySelectorAll('.skin-btn[data-skin-val]')];
+  function showSkin(skin) {
+    // 先归位再卸载外观，否则 file input 和原事件监听会一起被删掉。
+    const dlg = host.querySelector('dialog[open]');
+    if (dlg) dlg.close();
+    for (const {node,anchor} of controls.values()) anchor.after(node);
+    host.replaceChildren();
+    root.dataset.skin = skin;
+    root.classList.remove('m-tab-image','m-tab-params','m-tab-convert');
+    const custom = Object.hasOwn(views,skin);
+    host.hidden = !custom;
+    if (custom) {
+      root.dataset.custom = skin;
+      host.innerHTML = views[skin](); // 这里仅插入固定界面模板，不插入用户文件内容
+      for (const el of host.querySelectorAll('[data-slot]')) {
+        el.append(controls.get(el.dataset.slot).node);
+      }
+    } else delete root.dataset.custom;
+    for (const b of skinButtons) {
+      const active = b.dataset.skinVal === skin;
+      b.classList.toggle('active',active);
+      b.setAttribute('aria-pressed',String(active));
+    }
+    try { localStorage.setItem('vx-layout',skin); } catch {}
+    window.scrollTo(0,0);
+  }
+
+  for (const b of skinButtons) b.addEventListener('click',()=>showSkin(b.dataset.skinVal));
+
+  host.addEventListener('click',e=>{
+    const button=e.target.closest('[data-act]');
+    if (!button) return;
+    const act=button.dataset.act;
+    if (act==='pick') return document.getElementById('imgInput').click();
+    if (act==='sheet-open') return host.querySelector('dialog').showModal();
+    if (act==='sheet-close') return host.querySelector('dialog').close();
+
+    if (act.startsWith('chat-')) {
+      const room=act.slice(5), app=host.querySelector('.kt');
+      app.dataset.view=room==='back'?'list':'room';
+      if (room==='back') {
+        host.querySelector('.kt-room[aria-pressed=true]').focus();
+        return;
+      }
+      for (const el of host.querySelectorAll('[data-room]')) el.hidden=el.dataset.room!==room;
+      for (const el of host.querySelectorAll('[data-foot]')) el.hidden=el.dataset.foot!==room;
+      for (const el of host.querySelectorAll('.kt-room')) el.setAttribute('aria-pressed',String(el===button));
+      host.querySelector('[data-chat-title]').textContent=room==='photo'?'我的图片':'文件助手';
+      host.querySelector('.kt-scroll').scrollTop=0;
+      if (matchMedia('(max-width:760px)').matches) host.querySelector('.kt-back').focus();
+      return;
+    }
+    if (act.startsWith('tool-')) {
+      const key=act.slice(5);
+      for (const el of host.querySelectorAll('[data-pane]')) el.hidden=el.dataset.pane!==key;
+      for (const el of host.querySelectorAll('.st-tools button')) el.setAttribute('aria-pressed',String(el===button));
+      host.querySelector('[data-inspector]').textContent=
+        {text:'提示词',tune:'采样设置',refs:'参考 Vibe',file:'格式转换'}[key];
+      host.querySelector('.st-inspector').scrollTop=0;
+    }
+  });
+
+  // 恢复上次的外观；首次打开仍然是你认可的 INS。
+  let first='ig-feed';
+  try {
+    const saved=localStorage.getItem('vx-layout');
+    if (skinButtons.some(b=>b.dataset.skinVal===saved)) first=saved;
+  } catch {}
+  showSkin(first);
+})();
+</script>
+<style>
+/* ==================================================
+   1. 暗房画布修复
+   让图片适应分配给画布的空间，而不是让图片决定画布高度。
+   ================================================== */
+#vx .studio {
+  min-width: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#vx .st-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+#vx .st-stage > [data-slot="dropzone"] {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+#vx .st-stage #dropzone {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+}
+#vx .st-stage #previewImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  object-position: center;
+  padding: 12px;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+#vx .st-stage #imgInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  z-index: 2;
+}
+#vx .st-stage #placeholderView {
+  max-width: 290px;
+  padding: 15px;
+}
+#vx .st-inspector {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #50594f transparent;
+}
+
+/* ==================================================
+   2. INS：让图片和帖子成为主角
+   渐变只留给头像圈，减少彩色按钮和重复边框。
+   ================================================== */
+html[data-skin="ig-feed"] { --bg: #fafafa; --surface-2: #f6f6f7 }
+[data-skin="ig-feed"] .workspace { max-width: 610px }
+[data-skin="ig-feed"] .brand-title {
+  font: italic 700 23px/1 Georgia, serif;
+  letter-spacing: -1.4px;
+}
+[data-skin="ig-feed"] .panel {
+  border: 1px solid #e4e4e6;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px #17172105;
+}
+[data-skin="ig-feed"] .panel-head { padding: 14px 18px }
+[data-skin="ig-feed"] .panel-body { padding: 16px 18px 18px }
+[data-skin="ig-feed"] .panel-title { letter-spacing: -.025em }
+[data-skin="ig-feed"] #dropzone {
+  background-color: #f4f3f5;
+  background-image: radial-gradient(#bcb8c055 .75px, transparent .75px);
+  background-size: 13px 13px;
+}
+[data-skin="ig-feed"] #dropzone:has(img[src]) {
+  background: #f5f5f5;
+}
+[data-skin="ig-feed"] .btn-primary,
+[data-skin="ig-feed"] .btn-primary:hover {
+  background: #28272b;
+  color: white;
+  border-radius: 9px;
+}
+[data-skin="ig-feed"] .vibe-item { background: #fafafa }
+[data-skin="ig-feed"] .card-params textarea {
+  padding: 12px 14px;
+  line-height: 1.7;
+  background: #fafafa;
+}
+@media (max-width: 600px) {
+  [data-skin="ig-feed"] .workspace { padding: 0; gap: 12px }
+  [data-skin="ig-feed"] .workspace .panel {
+    border-inline: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  [data-skin="ig-feed"] .left-col,
+  [data-skin="ig-feed"] .right-col { gap: 12px }
+}
+
+/* ==================================================
+   3. Kakao：头像、消息尾巴、附件回执和发送栏
+   ================================================== */
+#vx .kt { background: #c6d6df }
+#vx .kt-head {
+  background: #d9e4ea;
+  border-bottom: 1px solid #879da638;
+}
+#vx .kt-head small { color: #576d77; font-size: 11px }
+#vx .kt-list { background: #fcfcfb }
+#vx .kt-room { margin-bottom: 5px }
+#vx .kt-room[aria-pressed=true] { background: #f1eee7 }
+#vx .kt-room:hover { background: #f6f4ee }
+#vx .kt-icon { box-shadow: inset 0 -3px 0 #00000009 }
+#vx .kt-who { font-weight: 650; letter-spacing: .03em }
+#vx .kt-who label { display: inline; color: #425c69 }
+#vx .kt-bubble { position: relative; box-shadow: 0 2px 5px #465c660b }
+#vx .kt-msg:not(.mine) .kt-bubble::before,
+#vx .kt-msg.mine .kt-bubble:not(.kt-picture)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 9px;
+  height: 10px;
+}
+#vx .kt-msg:not(.mine) .kt-bubble::before {
+  left: -6px;
+  background: white;
+  clip-path: polygon(0 0,100% 0,100% 100%);
+}
+#vx .kt-msg.mine .kt-bubble:not(.kt-picture)::before {
+  right: -6px;
+  background: #ffeb53;
+  clip-path: polygon(0 0,100% 0,0 100%);
+}
+#vx .kt-picture { border: 3px solid #fff9 }
+#vx .kt-foot { box-shadow: 0 -3px 16px #3d536008 }
+#vx .kt-foot button { border-radius: 14px }
+#vx .kt-foot .btn-primary { padding-inline: 18px }
+#vx .kt .vx-fields input { background: #f7f8f9; border-color: #e1e6e8 }
+#vx .kt .chips { margin-top: 8px }
+
+/* ==================================================
+   4. 笔记：封面印记、正文层级、手记清单
+   ================================================== */
+#vx .note { box-shadow: 0 18px 60px #4b36240b }
+#vx .note-cover::before {
+  content: "V / VISUAL NOTES";
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  z-index: 3;
+  pointer-events: none;
+  color: #453e35;
+  background: #fffdf7e8;
+  border: 1px solid #fff9;
+  padding: 5px 9px;
+  font: 600 9px/1.3 ui-monospace, monospace;
+  letter-spacing: .14em;
+}
+#vx .note-cover figcaption { min-height: 48px }
+#vx .note-page h2 {
+  margin-top: 7px;
+  text-wrap: balance;
+  font-family: Georgia,"Songti SC","Noto Serif CJK SC",serif;
+}
+#vx .note-tags { color: #4f697b; letter-spacing: .025em }
+#vx .note-section h3 label { color: #413b35; font-size: 15px }
+#vx .note-section.negative { background: #faf7f4; padding: 12px 14px }
+#vx .note-page .vibe-item { padding: 9px 0 }
+#vx .note-avatar { outline: 1px solid #c59383; outline-offset: 3px }
+#vx .note-byline { gap: 14px }
+#vx .note-sheet { border: 1px solid #ede7e0 }
+#vx .note-sheet .vx-route { border-left: 3px solid #d98475 }
+
+/* ==================================================
+   5. 暗房：接触印样台 + 仪器面板，不再是亮蓝后台
+   ================================================== */
+#vx .studio {
+  --secondary: #a8b3a8;
+  color: #ecede7;
+  background: #171a18;
+}
+#vx .st-strip { background: #1d211e; border-color: #394037 }
+#vx .st-strip strong { color: #e0e8da }
+#vx .st-strip strong::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: #b4d89e;
+}
+#vx .st-tools { background: #222723 }
+#vx .st-tools button[aria-pressed=true] {
+  background: #384438;
+  color: #e1f5ce;
+  box-shadow: inset 2px 0 #b5d7a1;
+}
+#vx .st-stage {
+  background-color: #191c1a;
+  background-image: radial-gradient(#434a425c .8px, transparent .8px);
+  background-size: 12px 12px;
+}
+#vx .st-stage > [data-slot="dropzone"] {
+  border: 1px solid #78827349;
+  background:
+    linear-gradient(#a1ad97,#a1ad97) left top / 15px 1px no-repeat,
+    linear-gradient(#a1ad97,#a1ad97) left top / 1px 15px no-repeat,
+    linear-gradient(#a1ad97,#a1ad97) right bottom / 15px 1px no-repeat,
+    linear-gradient(#a1ad97,#a1ad97) right bottom / 1px 15px no-repeat;
+}
+#vx .st-inspector { background: #252a26; border-color: #3a413a }
+#vx .st-inspector header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #252a26;
+  border-color: #434a40;
+}
+#vx .st-inspector h3 { font-size: 16px; letter-spacing: .02em }
+#vx .st-pane :is(textarea,input) { color: #e9ede6; background: #1b1f1c; border-color: #434b41 }
+#vx .st-pane textarea:focus,
+#vx .st-pane input:focus { outline: 1px solid #b3d09a; outline-offset: 1px }
+#vx .st-pane .vibe-item { background: #303731 }
+#vx .st-pane .btn-primary { background: #c8e3b6; color: #20291c }
+#vx .st-pane .format-arrow { color: #c0dba9 }
+#vx .st-stage footer { max-height: 3.8em; overflow: auto }
+@media (max-width: 760px) {
+  #vx .studio {
+    grid-template-rows: auto minmax(0,.85fr) auto minmax(0,1fr);
+    height: calc(100dvh - var(--vx-header-h,50px));
+    min-height: 0;
+  }
+  #vx .st-stage { padding: 8px }
+  #vx .st-stage #previewImg { padding: 5px }
+  #vx .st-tools button[aria-pressed=true] {
+    box-shadow: inset 0 -2px #b5d7a1;
+  }
+  #vx .st-inspector { padding-bottom: max(10px,env(safe-area-inset-bottom)) }
+  #vx .note-sheet::before {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 4px;
+    margin: -8px auto 15px;
+    background: #d8d2ce;
+    border-radius: 10px;
+  }
+}
+
+/* 文件命名控件：宽屏并排，小屏自动换行 */
+.vx-download-group {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+.vx-download-group fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--line,#ddd);
+  border-radius: 9px;
+}
+.vx-download-group legend { padding: 0 4px; font-size: 11px }
+.vx-download-group label {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  margin: 0;
+  font-size: 12px;
+}
+.vx-download-group input[type=radio] { width: auto; margin: 0 }
+.vx-download-group .vx-new-name { width: 100% }
+.vx-download-group .vx-name-preview {
+  display: block;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  opacity: .85;
+}
+.vx-download-group .btn { justify-self: start }
+.vx-download-group [hidden] { display: none !important }
+#vx .kt-foot [data-foot=file] { align-items: stretch }
+#vx .kt-foot [data-foot=file] > small { display: none }
+#vx .kt-foot [data-slot=convertAndDownloadBtn] { flex: 1 }
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const button = $('convertAndDownloadBtn');
+  const picker = $('vibeFileInput');
+  const editor = $('vibeCode');
+  if (!button || !picker || !editor || $('vxNameGroup')) return;
+
+  // 手机顶栏的实际高度可能因字号或横竖屏变化，避免写死 50px。
+  const header = document.querySelector('.topbar');
+  if (header) {
+    const sizeHeader = () => document.documentElement.style.setProperty(
+      '--vx-header-h', `${header.getBoundingClientRect().height}px`
+    );
+    sizeHeader();
+    if ('ResizeObserver' in window) new ResizeObserver(sizeHeader).observe(header);
+    else window.addEventListener('resize',sizeHeader);
+  }
+
+  const group = document.createElement('div');
+  group.id = 'vxNameGroup';
+  group.className = 'vx-download-group';
+  group.innerHTML = `
+    <fieldset>
+      <legend>下载文件名</legend>
+      <label><input type="radio" name="vxNaming" value="original"> 保留原文件名前缀</label>
+      <label><input type="radio" name="vxNaming" value="custom"> 自定义前缀</label>
+      <input class="vx-new-name" type="text" aria-label="自定义文件名前缀"
+        placeholder="输入新名字，不需要写后缀" maxlength="140" autocomplete="off">
+    </fieldset>
+    <output class="vx-name-preview" aria-live="polite"></output>
+  `;
+
+  const original = group.querySelector('[value=original]');
+  const custom = group.querySelector('[value=custom]');
+  const nameBox = group.querySelector('.vx-new-name');
+  const preview = group.querySelector('output');
+
+  // 上一版切换主题时会搬动原按钮。让命名设置跟着同一颗按钮走，
+  // 而不是克隆按钮或创建第二套转换器。
+  function followButton() {
+    if (button.isConnected && button.parentNode !== group) {
+      button.before(group);
+      group.append(button);
+    }
+  }
+  followButton();
+  const themeBar = $('skinTabs');
+  if (themeBar) themeBar.addEventListener('click', () => queueMicrotask(followButton));
+
+  function stripSuffix(name) {
+    return String(name || '').trim()
+      .replace(/(?:\.naiv4vibe\.json|\.naiv4vibe|\.json)$/i, '');
+  }
+
+  function safeName(value) {
+    let s = stripSuffix(value)
+      .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_')
+      .replace(/[. ]+$/g, '').trim();
+    if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(s)) s = '_' + s;
+    return s;
+  }
+
+  function sourceKind() {
+    const name = picker.files?.[0]?.name || '';
+    // 有文件时以后缀为准，不因 JSON 恰好是单行而判错方向。
+    if (/\.naiv4vibe$/i.test(name)) return 'vibe';
+    if (/\.json$/i.test(name)) return 'json';
+    const raw = editor.value.trim();
+    if (!raw) return null;
+    return /[\r\n]/.test(raw) ? 'json' : 'vibe';
+  }
+
+  function proposedName() {
+    const kind = sourceKind();
+    const prefix = safeName(original.checked ? picker.files?.[0]?.name : nameBox.value);
+    return kind && prefix ? prefix + (kind === 'json' ? '.naiv4vibe' : '.naiv4vibe.json') : '';
+  }
+
+  function update() {
+    const hasFile = !!picker.files?.length;
+    original.disabled = !hasFile;
+    if (!hasFile) custom.checked = true;
+    nameBox.hidden = !custom.checked;
+    const output = proposedName();
+    preview.textContent = output
+      ? `将下载：${output}`
+      : !sourceKind() ? '上传文件或粘贴内容后显示输出文件名。' : '请输入下载文件的前缀名。';
+  }
+
+  original.checked = !!picker.files?.length;
+  custom.checked = !original.checked;
+  group.addEventListener('input', update);
+  group.addEventListener('change', update);
+  editor.addEventListener('input', update);
+
+  // 读取自己的文件副本，避免快速换文件后拿新名字下载上一个文件的内容。
+  let revision = 0;
+  let loading = false;
+  let failed = false;
+  picker.addEventListener('change', async () => {
+    const rev = ++revision;
+    const file = picker.files?.[0];
+    original.checked = !!file;
+    custom.checked = !file;
+    failed = false;
+    loading = !!file;
+    button.disabled = loading;
+    update();
+    if (!file) return;
+    try {
+      const text = await file.text();
+      if (rev !== revision) return;
+      editor.value = text;
+      if (typeof state !== 'undefined') {
+        state.detectedSourceFormat = sourceKind();
+        state.uploadedBaseName = stripSuffix(file.name);
+      }
+      if (typeof refreshConversionTargetUI === 'function') refreshConversionTargetUI();
+    } catch {
+      if (rev !== revision) return;
+      failed = true;
+      editor.value = '';
+      report('文件读取失败，请重新选择。',true);
+    } finally {
+      if (rev === revision) {
+        loading = false;
+        button.disabled = failed;
+        update();
+      }
+    }
+  }, true);
+
+  // 接管旧版异步读文件监听，避免两套读取互相覆盖。
+  // 上面的捕获监听先执行；此监听阻止后续旧版非捕获监听。
+  picker.addEventListener('change', e => e.stopImmediatePropagation(), true);
+
+  function report(message, bad=false) {
+    const el = $('convStatus');
+    if (!el) return;
+    el.textContent = message;
+    el.className = 'status ' + (bad ? 'err' : 'ok');
+  }
+
+  button.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (loading || failed) return;
+    const raw = editor.value.trim();
+    if (!raw) return report('请先上传 Vibe 文件，或粘贴 JSON 内容。',true);
+
+    const filename = proposedName();
+    if (!filename) {
+      custom.checked = true;
+      update();
+      nameBox.focus();
+      return report('请填写有效的文件名前缀，不需要输入后缀。',true);
+    }
+
+    const kind = sourceKind();
+    let text;
+    try {
+      const parsed = JSON.parse(raw);
+      text = kind === 'json' ? JSON.stringify(parsed) : JSON.stringify(parsed,null,2);
+    } catch (err) {
+      return report('文件不是有效 JSON，未生成下载：' + err.message,true);
+    }
+
+    const blob = new Blob([text],{type:kind === 'json'
+      ? 'application/octet-stream' : 'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    report(`已生成${kind === 'json' ? '智绘姬' : '柏宝绘'}格式：${filename}`);
+
+    // 保留上传的源内容和识别方向。
+    // 想换一个名字再下载，只需要改前缀，不需要重新导入。
+  }, true);
+
+  update();
+})();
+</script>
+
+</body>
+</html>
